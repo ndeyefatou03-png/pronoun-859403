@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>英語目的格トレーニング</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f0e8;
+      --surface: #fffdf8;
+      --border: #ddd8cc;
+      --text: #1a1612;
+      --text-muted: #7a7268;
+      --blue-bg: #ddeeff;
+      --blue-border: #7ab3e0;
+      --amber-bg: #fef0d0;
+      --amber-border: #e8b84b;
+      --green-bg: #d8f0e4;
+      --green-border: #6dbb92;
+      --card-back: #e8e2d8;
+      --card-back-border: #c8c0b0;
+      --accent: #3b6fd4;
+      --accent-dark: #2a52a8;
+      --reveal: #b05a10;
+      --reveal-dark: #8a4008;
+      --radius: 14px;
+      --font-en: 'Nunito', sans-serif;
+      --font-ja: 'Noto Sans JP', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ja);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    /* ===== パスワード画面 ===== */
+    #lock-screen {
+      width: 100%;
+      max-width: 360px;
+      margin: 4rem auto 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .lock-icon { font-size: 48px; }
+
+    .lock-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .lock-box {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 1.5rem;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .lock-hint {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .lock-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-family: var(--font-ja);
+      font-size: 18px;
+      color: var(--text);
+      background: var(--bg);
+      outline: none;
+      transition: border-color 0.15s;
+      text-align: center;
+      letter-spacing: 0.1em;
+    }
+    .lock-input:focus { border-color: var(--accent); }
+    .lock-input.error { border-color: #c0392b; animation: shake 0.35s ease; }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%      { transform: translateX(-8px); }
+      40%      { transform: translateX(8px); }
+      60%      { transform: translateX(-6px); }
+      80%      { transform: translateX(6px); }
+    }
+
+    .lock-error {
+      font-size: 13px;
+      color: #c0392b;
+      text-align: center;
+      min-height: 18px;
+    }
+
+    .btn-lock {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 2px solid var(--accent-dark);
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--font-ja);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.12s, transform 0.1s;
+    }
+    .btn-lock:hover { background: var(--accent-dark); }
+    .btn-lock:active { transform: scale(0.97); }
+
+    /* ===== メインアプリ ===== */
+    #main-app { display: none; width: 100%; max-width: 560px; }
+
+    header { margin-bottom: 2rem; text-align: center; }
+    header h1 {
+      font-family: var(--font-en);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+    header p { font-size: 13px; color: var(--text-muted); }
+
+    .cards-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .card-outer { width: 100%; perspective: 700px; }
+
+    .card-inner {
+      width: 100%;
+      min-height: 130px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1.0);
+    }
+    .card-inner.flipped { transform: rotateY(180deg); }
+
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px 10px;
+      min-height: 130px;
+    }
+
+    .card-back {
+      background: var(--card-back);
+      border: 2px solid var(--card-back-border);
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .card-back:hover { background: #ddd8ce; }
+    .card-back:active { transform: scale(0.97); }
+
+    .card-back-label {
+      font-family: var(--font-en);
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+    .card-back-hint { font-size: 10px; color: var(--text-muted); text-align: center; }
+
+    .card-front { transform: rotateY(180deg); }
+    .card-a-front { background: var(--blue-bg);  border: 2px solid var(--blue-border); }
+    .card-b-front { background: var(--amber-bg); border: 2px solid var(--amber-border); }
+    .card-c-front { background: var(--green-bg); border: 2px solid var(--green-border); }
+
+    .card-word {
+      font-family: var(--font-en);
+      font-size: 24px;
+      font-weight: 800;
+      color: #111;
+      text-align: center;
+    }
+    .card-hint { font-size: 11px; color: #333; text-align: center; }
+
+    .arrow {
+      font-size: 20px;
+      color: var(--text-muted);
+      align-self: center;
+      margin-top: 36px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .step-hint {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 1rem;
+      min-height: 20px;
+    }
+
+    .sentence-box {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sentence {
+      font-family: var(--font-en);
+      font-size: 19px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .s-subj        { color: #1a5db5; }
+    .s-verb        { color: #444; }
+    .s-obj-name    { color: #9a4a08; }
+    .s-obj-pronoun { color: #1a7a4a; }
+
+    .sentence-hidden {
+      font-family: var(--font-ja);
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .answer-area { display: none; }
+
+    .answer-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .answer-block {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .answer-block-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 1rem;
+    }
+
+    .btn {
+      padding: 11px 26px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      font-family: var(--font-ja);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.12s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent-dark); }
+    .btn-primary:hover { background: var(--accent-dark); }
+
+    .btn-reveal { background: var(--reveal); color: #fff; border-color: var(--reveal-dark); }
+    .btn-reveal:hover { background: var(--reveal-dark); }
+  </style>
+</head>
+<body>
+
+  <!-- パスワード画面 -->
+  <div id="lock-screen">
+    <div class="lock-icon">🔒</div>
+    <div class="lock-title">合言葉を入力してください</div>
+    <div class="lock-box">
+      <div class="lock-hint">ひらがなで入力してください</div>
+      <input
+        class="lock-input"
+        type="text"
+        id="pw-input"
+        placeholder="はらうち"
+        autocomplete="off"
+        onkeydown="if(event.key==='Enter')checkPassword()"
+      >
+      <div class="lock-error" id="pw-error"></div>
+      <button class="btn-lock" onclick="checkPassword()">入る</button>
+    </div>
+  </div>
+
+  <!-- メインアプリ -->
+  <div id="main-app">
+    <header>
+      <h1>英語目的格トレーニング</h1>
+      <p>カードを1枚ずつめくって英文を作ろう</p>
+    </header>
+
+    <div class="cards-row">
+      <div class="card-wrap">
+        <div class="card-label">Card A — 主語</div>
+        <div class="card-outer">
+          <div class="card-inner" id="inner-a">
+            <div class="card-face card-back" onclick="flip('a')">
+              <div class="card-back-label">A</div>
+              <div class="card-back-hint">タップしてめくる</div>
+            </div>
+            <div class="card-face card-front card-a-front">
+              <div class="card-word" id="word-a"></div>
+              <div class="card-hint" id="hint-a"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">→</div>
+
+      <div class="card-wrap">
+        <div class="card-label">Card B — 名前・もの</div>
+        <div class="card-outer">
+          <div class="card-inner" id="inner-b">
+            <div class="card-face card-back" id="back-b" onclick="flip('b')">
+              <div class="card-back-label">B</div>
+              <div class="card-back-hint" id="hint-back-b">Aをめくってから</div>
+            </div>
+            <div class="card-face card-front card-b-front">
+              <div class="card-word" id="word-b"></div>
+              <div class="card-hint" id="hint-b"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow">→</div>
+
+      <div class="card-wrap">
+        <div class="card-label">Card C — 動詞</div>
+        <div class="card-outer">
+          <div class="card-inner" id="inner-c">
+            <div class="card-face card-back" id="back-c" onclick="flip('c')">
+              <div class="card-back-label">C</div>
+              <div class="card-back-hint" id="hint-back-c">Bをめくってから</div>
+            </div>
+            <div class="card-face card-front card-c-front">
+              <div class="card-word" id="word-c"></div>
+              <div class="card-hint" id="hint-c"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-hint" id="step-hint">「新しいカード」を押してスタート！</div>
+
+    <div class="sentence-box" id="placeholder-box">
+      <div class="sentence"><span class="sentence-hidden">英文がここに表示されます</span></div>
+    </div>
+
+    <div class="answer-area" id="answer-area">
+      <div class="answer-row">
+        <div class="answer-block">
+          <div class="answer-block-label">名前をそのまま使った文</div>
+          <div class="sentence-box">
+            <div class="sentence" id="sentence-name"></div>
+          </div>
+        </div>
+        <div class="answer-block">
+          <div class="answer-block-label">目的格に置き換えた文</div>
+          <div class="sentence-box">
+            <div class="sentence" id="sentence-pronoun"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-reveal" id="btn-reveal" onclick="revealSentence()" style="display:none">答えを表示</button>
+      <button class="btn btn-primary" onclick="newRound()">新しいカード</button>
+    </div>
+  </div>
+
+  <script>
+    const PASSWORD = 'はらうち';
+
+    function checkPassword() {
+      const input = document.getElementById('pw-input');
+      const error = document.getElementById('pw-error');
+      if (input.value.trim() === PASSWORD) {
+        document.getElementById('lock-screen').style.display = 'none';
+        document.getElementById('main-app').style.display = 'block';
+        newRound();
+      } else {
+        error.textContent = '合言葉が違います。もう一度試してください。';
+        input.value = '';
+        input.classList.add('error');
+        setTimeout(() => input.classList.remove('error'), 400);
+        input.focus();
+      }
+    }
+
+    const subjectCards = [
+      {word:'I',    hint:'1人称・単数'},
+      {word:'You',  hint:'2人称'},
+      {word:'He',   hint:'3人称・男性'},
+      {word:'She',  hint:'3人称・女性'},
+      {word:'It',   hint:'3人称・もの'},
+      {word:'We',   hint:'1人称・複数'},
+      {word:'They', hint:'3人称・複数'}
+    ];
+
+    const objectCards = [
+      {word:'Ken',         hint:'男性の名前', pronoun:'him'},
+      {word:'Bob',         hint:'男性の名前', pronoun:'him'},
+      {word:'Tom',         hint:'男性の名前', pronoun:'him'},
+      {word:'Mike',        hint:'男性の名前', pronoun:'him'},
+      {word:'David',       hint:'男性の名前', pronoun:'him'},
+      {word:'Lisa',        hint:'女性の名前', pronoun:'her'},
+      {word:'Anna',        hint:'女性の名前', pronoun:'her'},
+      {word:'Mary',        hint:'女性の名前', pronoun:'her'},
+      {word:'Emma',        hint:'女性の名前', pronoun:'her'},
+      {word:'Sara',        hint:'女性の名前', pronoun:'her'},
+      {word:'candy',       hint:'もの', pronoun:'it'},
+      {word:'the book',    hint:'もの', pronoun:'it'},
+      {word:'the cat',     hint:'もの', pronoun:'it'},
+      {word:'the ball',    hint:'もの', pronoun:'it'},
+      {word:'the car',     hint:'もの', pronoun:'it'},
+      {word:'the dog',     hint:'もの/動物', pronoun:'it'},
+      {word:'the letter',  hint:'もの', pronoun:'it'},
+      {word:'Ken and Bob', hint:'複数の人', pronoun:'them'},
+      {word:'the kids',    hint:'複数の人', pronoun:'them'},
+      {word:'my friends',  hint:'複数の人', pronoun:'them'},
+      {word:'the dogs',    hint:'複数のもの', pronoun:'them'},
+      {word:'the cookies', hint:'複数のもの', pronoun:'them'},
+    ];
+
+    const verbCards = [
+      {word:'love',    hint:'愛する'},
+      {word:'like',    hint:'好きだ'},
+      {word:'help',    hint:'助ける'},
+      {word:'see',     hint:'見る'},
+      {word:'meet',    hint:'会う'},
+      {word:'call',    hint:'呼ぶ/電話する'},
+      {word:'teach',   hint:'教える'},
+      {word:'tell',    hint:'伝える'},
+      {word:'know',    hint:'知っている'},
+      {word:'want',    hint:'欲しい'},
+      {word:'need',    hint:'必要とする'},
+      {word:'hear',    hint:'聞こえる'},
+      {word:'watch',   hint:'見る'},
+      {word:'follow',  hint:'ついていく'},
+      {word:'miss',    hint:'恋しく思う'},
+      {word:'find',    hint:'見つける'},
+      {word:'invite',  hint:'招待する'},
+      {word:'trust',   hint:'信頼する'},
+      {word:'forgive', hint:'許す'}
+    ];
+
+    const SINGULAR3 = ['He','She','It'];
+    function conjugate(subj, verb) {
+      if (!SINGULAR3.includes(subj)) return verb;
+      if (verb === 'have') return 'has';
+      if (/ch$|sh$|ss$|x$/.test(verb)) return verb + 'es';
+      return verb + 's';
+    }
+    function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    let cur = {};
+    let step = 0;
+
+    function newRound() {
+      ['a','b','c'].forEach(k => document.getElementById('inner-' + k).classList.remove('flipped'));
+      step = 0;
+
+      cur.subj = rand(subjectCards);
+      cur.obj  = rand(objectCards);
+      cur.verb = rand(verbCards);
+      cur.verbDisplay = conjugate(cur.subj.word, cur.verb.word);
+
+      document.getElementById('word-a').textContent = cur.subj.word;
+      document.getElementById('hint-a').textContent = cur.subj.hint;
+      document.getElementById('word-b').textContent = cur.obj.word;
+      document.getElementById('hint-b').textContent = cur.obj.hint;
+      document.getElementById('word-c').textContent = cur.verbDisplay;
+      document.getElementById('hint-c').textContent = cur.verb.hint;
+
+      document.getElementById('hint-back-b').textContent = 'Aをめくってから';
+      document.getElementById('hint-back-c').textContent = 'Bをめくってから';
+
+      document.getElementById('answer-area').style.display = 'none';
+      document.getElementById('placeholder-box').style.display = 'flex';
+      document.getElementById('btn-reveal').style.display = 'none';
+      document.getElementById('step-hint').textContent = 'Card A をタップして主語をめくろう';
+    }
+
+    function flip(card) {
+      if (card === 'a' && step === 0) {
+        document.getElementById('inner-a').classList.add('flipped');
+        step = 1;
+        document.getElementById('hint-back-b').textContent = 'タップしてめくる';
+        document.getElementById('step-hint').textContent = 'Card B をタップして名前・ものをめくろう';
+      } else if (card === 'b' && step === 1) {
+        document.getElementById('inner-b').classList.add('flipped');
+        step = 2;
+        document.getElementById('hint-back-c').textContent = 'タップしてめくる';
+        document.getElementById('step-hint').textContent = 'Card C をタップして動詞をめくろう';
+      } else if (card === 'c' && step === 2) {
+        document.getElementById('inner-c').classList.add('flipped');
+        step = 3;
+        document.getElementById('step-hint').textContent = '英文を組み立てたら「答えを表示」で確認しよう';
+        document.getElementById('btn-reveal').style.display = 'inline-block';
+      }
+    }
+
+    function revealSentence() {
+      const subj    = cur.subj.word;
+      const verb    = cur.verbDisplay;
+      const name    = cur.obj.word;
+      const pronoun = cur.obj.pronoun;
+
+      document.getElementById('sentence-name').innerHTML =
+        `<span class="s-subj">${subj}</span> <span class="s-verb">${verb}</span> <span class="s-obj-name">${name}</span>.`;
+      document.getElementById('sentence-pronoun').innerHTML =
+        `<span class="s-subj">${subj}</span> <span class="s-verb">${verb}</span> <span class="s-obj-pronoun">${pronoun}</span>.`;
+
+      document.getElementById('placeholder-box').style.display = 'none';
+      document.getElementById('answer-area').style.display = 'block';
+      document.getElementById('btn-reveal').style.display = 'none';
+      document.getElementById('step-hint').textContent = '「新しいカード」で次の問題へ！';
+    }
+  </script>
+</body>
+</html>
